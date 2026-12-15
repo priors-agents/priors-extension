@@ -25,7 +25,6 @@ function offerOf(a) {
   return {
     scheme: String(a.scheme ?? ""), network: String(a.network ?? ""), asset: String(a.asset ?? ""),
     amount: String(a.amount ?? a.maxAmountRequired ?? ""), payTo: String(a.payTo ?? ""),
-    maxTimeoutSeconds: Number.isFinite(Number(a.maxTimeoutSeconds)) ? Number(a.maxTimeoutSeconds) : null,
     extra: isObject(a.extra) ? a.extra : null, raw: a,
   };
 }
@@ -49,10 +48,12 @@ export function read402({ status, header, bodyText }) {
   return { kind: "unreadable" };
 }
 
-/** The distinct payees of the offers, lower case, at most 4: each gets Priors' check. */
+/** The distinct payees of the offers, lower case, at most 4: each gets Priors' check. The payee of the offer v0 pays
+ *  (usdgOffer) comes first, so it is always checked, wherever the 402 lists it. */
 export function payees(read) {
   const out = [];
-  for (const o of read?.offers ?? []) {
+  const pay = usdgOffer(read);
+  for (const o of [...(pay ? [pay] : []), ...(read?.offers ?? [])]) {
     const a = isAddress(o.payTo) ? o.payTo.toLowerCase() : null;
     if (a && !out.includes(a)) out.push(a);
     if (out.length === 4) break;

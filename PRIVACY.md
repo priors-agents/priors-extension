@@ -22,8 +22,10 @@ package).
 
 ## What it keeps
 
-- A payment waiting for its signature, in `chrome.storage.session`: in memory, gone when the browser closes, and
-  removed once the paid request is sent or after 10 minutes.
+- A payment waiting for its signature, in `chrome.storage.session`: in memory only, and all of it gone when the browser
+  closes. The panel removes it once the paid request is sent, or after 10 minutes. If the panel was closed before
+  then, the extension no longer uses it after its 10 minutes, and clears it the next time it runs (the panel opens, or
+  its background starts or gets a message from the relay page).
 - Nothing in `chrome.storage.local`, no list of what you checked or paid.
 - The sites you allow are kept by your browser (`chrome://extensions`, the extension's details, "Site access"), where
   you can take them back.

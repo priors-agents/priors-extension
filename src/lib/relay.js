@@ -29,6 +29,12 @@ export function pendingOf({ id, url, method, body, required, offer, now }) {
   return { id, url, method, body: body ?? null, required, accepted: offer.raw, expect: { asset: offer.asset, amount: offer.amount, payTo: offer.payTo }, createdAt: now, payment: null };
 }
 
+/** The session storage keys to clear (`all`: everything chrome.storage.session holds): each waiting payment older than
+ *  10 minutes, and any "pending:" entry that is not one. The background and the panel clear them whenever they run. */
+export function stale(all, now) {
+  return Object.keys(all || {}).filter((k) => k.startsWith("pending:") && !(isObject(all[k]) && Number.isFinite(all[k].createdAt) && now - all[k].createdAt <= PENDING_MS));
+}
+
 /** Whether a message comes from a page the relay may be on: its origin, as Chrome gives it, among RELAY_ORIGINS. */
 export function fromRelay(sender) {
   let origin = null;

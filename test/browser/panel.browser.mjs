@@ -90,6 +90,7 @@ try {
       seen.seller.push({ path: u.pathname + u.search, method: req.method(), sig: sig || null });
       const payTo = u.searchParams.get("payee") || PAYTO;
       if (!sig) return route.fulfill({ status: 402, contentType: "application/json", headers: { "payment-required": b64(required(payTo)) }, body: "{}" });
+      if (u.searchParams.get("fail") === "1") return route.abort("connectionreset");
       return route.fulfill({ status: 200, contentType: "application/json", headers: { "payment-response": b64({ success: true, transaction: TX, network: "eip155:4663", payer: FROM }) }, body: JSON.stringify({ report: "the paid answer" }) });
     }
     if (u.origin === "https://go.priors.trade") {
@@ -194,6 +195,27 @@ try {
     assert.deepEqual(p.errs, []);
     await shot(p, "panel-paid");
     if (RELAY_DIR) await shot(relay, "relay-signed");
+    await relay.close(); await p.close();
+  });
+
+  await check("the paid request fails after the signature: said, with the time after which the authorization cannot be used; no answer or receipt shown", async () => {
+    const p = await panel();
+    seen.seller.length = 0;
+    await p.fill("#q", "https://seller.example/report?fail=1"); await p.click("#check");
+    await p.waitForFunction(() => !document.getElementById("pay-btn").hidden);
+    await p.evaluate(() => { const open = chrome.tabs.create.bind(chrome.tabs); chrome.tabs.create = (o) => { window.__opened = o.url; return open(o); }; });
+    const tab = ctx.waitForEvent("page");
+    await p.click("#pay-btn");
+    const relay = await tab;
+    await relay.goto(await p.evaluate(() => window.__opened));
+    if (RELAY_DIR) {
+      await relay.waitForFunction(() => /Not an endorsement\./.test((document.getElementById("er-record") || {}).innerText || ""), null, { timeout: 20000 });
+      await relay.click("#er-wallets button[data-wallet]"); await relay.click("#er-sign");
+    }
+    await p.waitForFunction(() => /did not answer the paid request/.test(document.getElementById("status").innerText), null, { timeout: 20000 });
+    assert.match(await status(p), /^https:\/\/seller\.example\/report\?fail=1 did not answer the paid request\. If it received the payment, it can settle it until \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ; after that the authorization cannot be used\.$/);
+    assert.equal(await p.locator("#result:visible").count(), 0, "no answer, no receipt");
+    assert.equal(seen.seller.filter((x) => x.sig).length, 1, "the one paid request, sent once");
     await relay.close(); await p.close();
   });
 

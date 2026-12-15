@@ -63,3 +63,10 @@ test("why v0 cannot pay: version 1, no USDG offer, over 20 USDG, no signing doma
   assert.equal(payBlock(h([accept()], { x402Version: 1 })), "v1");
   assert.equal(payBlock({ kind: "not402", status: 200 }), "nousdg");
 });
+
+test("the payee of the offer v0 pays is always among those checked, first, even past the fourth distinct payee", () => {
+  const other = (i) => accept({ asset: "0x0000000000000000000000000000000000000bad", payTo: "0x" + String(i).repeat(40) });
+  const r = read402({ status: 402, header: toBase64(v2([other(2), other(3), other(4), other(5), accept({ payTo: B })])) });
+  assert.equal(usdgOffer(r).payTo, B);
+  assert.deepEqual(payees(r), [B, "0x" + "2".repeat(40), "0x" + "3".repeat(40), "0x" + "4".repeat(40)]);
+});

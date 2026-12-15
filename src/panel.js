@@ -3,7 +3,7 @@
 import { WORDS } from "./lib/words.js";
 import { read402, payees, usdgOffer, payBlock, toBase64, fromBase64 } from "./lib/offers.js";
 import { checkPayee, payAllowed, recordLines } from "./lib/check.js";
-import { pendingOf, relayUrl, idOf, checkSigned } from "./lib/relay.js";
+import { pendingOf, relayUrl, idOf, checkSigned, stale } from "./lib/relay.js";
 import { isAddress, sameAddress, short, usdg, units } from "./lib/format.js";
 import { USDG, NETWORK, PENDING_MS } from "./lib/constants.js";
 
@@ -20,6 +20,8 @@ text("offers-lead", WORDS.offersLead);
 text("pay-how", WORDS.payHow);
 text("result-answer", WORDS.answer);
 $("method").addEventListener("change", () => { const post = $("method").value === "POST"; show("body", post); show("body-label", post); });
+// a payment left waiting by a panel closed before its signature came: cleared once its 10 minutes are over
+chrome.storage.session.get(null).then((all) => { const old = stale(all, Date.now()); if (old.length) return chrome.storage.session.remove(old); }).catch(() => {});
 
 let run = 0; // each Check starts a new run; an older run's answers are dropped
 let current = null; // { url, method, body, read, offer }

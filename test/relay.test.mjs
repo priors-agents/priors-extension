@@ -2,7 +2,7 @@
 // (the x402 v2 payload alone, for exactly the payment the panel showed and checked).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { answer, checkSigned, pendingOf, relayUrl, idOf, fromRelay } from "../src/lib/relay.js";
+import { answer, checkSigned, pendingOf, relayUrl, idOf, fromRelay, stale } from "../src/lib/relay.js";
 import { read402, usdgOffer, toBase64 } from "../src/lib/offers.js";
 
 const USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
@@ -85,4 +85,11 @@ test("usable now and for at most 600 s (and a minute's clock skew); a whole nonc
   assert.equal(code(() => checkSigned(payment({}, { validAfter: "1" }), pending(), NOW_S)), "validAfter");
   assert.equal(code(() => checkSigned(payment({}, { nonce: "0x12" }), pending(), NOW_S)), "nonce");
   assert.equal(code(() => checkSigned({ ...payment(), payload: { authorization: auth(), signature: "0x" + "11".repeat(64) } }, pending(), NOW_S)), "signature");
+});
+
+test("the waiting payments to clear: each older than 10 minutes, and any entry that is not one; nothing else in session storage", () => {
+  const all = { ["pending:" + ID]: pending(), ["pending:" + "f".repeat(32)]: pending({ id: "f".repeat(32), createdAt: NOW - 10 * 60 * 1000 - 1 }), ["pending:" + "e".repeat(32)]: "junk", other: { createdAt: 0 } };
+  assert.deepEqual(stale(all, NOW).sort(), ["pending:" + "e".repeat(32), "pending:" + "f".repeat(32)]);
+  assert.deepEqual(stale({}, NOW), []);
+  assert.deepEqual(stale(all, NOW + 10 * 60 * 1000 + 1).sort(), ["pending:" + ID, "pending:" + "e".repeat(32), "pending:" + "f".repeat(32)]);
 });
