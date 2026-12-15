@@ -50,8 +50,10 @@ chrome.runtime.sendMessage(ext, { type: "priors-relay/request", id }, (reply) =>
 });
 </script></body>`;
 // the stub wallet for the real relay page (PRIORS_RELAY_DIR): EIP-6963, a fixed signature
-const WALLET = ([from, sig]) => {
+const WALLET = ([from, sig, privacy]) => {
   if (location.origin !== "https://go.priors.trade") return;
+  // the site's privacy choice already made, so its first-visit window does not cover the page
+  if (privacy) try { localStorage.setItem("priors.privacy", JSON.stringify({ v: privacy, at: new Date().toISOString(), choices: { necessary: true, preferences: false } })); } catch (_) { /* the window then opens */ }
   const provider = { request: async ({ method }) => { if (method === "eth_requestAccounts" || method === "eth_accounts") return [from]; if (method === "eth_chainId") return "0x1237"; if (method === "wallet_switchEthereumChain") return null; if (method === "eth_signTypedData_v4") return sig; throw Object.assign(new Error("no"), { code: 4200 }); } };
   const detail = Object.freeze({ info: Object.freeze({ uuid: "6f1e8c84-0000-4000-8000-000000000001", name: "Stub Wallet", rdns: "trade.priors.stub", icon: "data:image/svg+xml;base64,PHN2Zy8+" }), provider });
   const announce = () => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", { detail }));
@@ -106,7 +108,7 @@ try {
     if (u.origin === "https://evil.example") return route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>x</title>" });
     return route.abort();
   });
-  if (RELAY_DIR) await ctx.addInitScript(WALLET, [FROM, SIG]);
+  if (RELAY_DIR) await ctx.addInitScript(WALLET, [FROM, SIG, (/const VERSION = "([^"]+)"/.exec(fs.existsSync(path.join(RELAY_DIR, "privacy.js")) ? fs.readFileSync(path.join(RELAY_DIR, "privacy.js"), "utf8") : "") || [])[1] || null]);
   if (process.env.PRIORS_DEBUG) { ctx.on("requestfailed", (r) => console.log("       (failed: " + r.url().slice(0, 120) + " " + (r.failure() || {}).errorText + ")")); ctx.on("request", (r) => { if (!/^chrome-extension:/.test(r.url())) console.log("       (request: " + r.url().slice(0, 120) + ")"); }); }
   let [sw] = ctx.serviceWorkers();
   if (!sw) sw = await ctx.waitForEvent("serviceworker", { timeout: 20000 });

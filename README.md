@@ -38,7 +38,7 @@ for an address. It is a ledger fact, not a judgement: every answer in the panel 
 
 | Permission | Why |
 |---|---|
-| `storage` | `chrome.storage.session`: a payment waiting for its signature (in memory, at most 10 minutes) |
+| `storage` | `chrome.storage.session`: a payment waiting for its signature (in memory; unused after 10 minutes, and cleared the next time the panel opens or the extension's background runs) |
 | `sidePanel` | the panel |
 | host `https://priors.trade/*` | Priors' check of a payee (`/api/check`) |
 | optional host `https://*/*` | each seller's origin, asked at first use, inside your click: to read its 402 and send the paid request |
