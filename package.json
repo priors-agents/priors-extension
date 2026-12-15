@@ -1,0 +1,24 @@
+{
+  "name": "priors-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Priors for Chrome: check a payee's Priors record before you pay it over x402, and pay in USDG from your own wallet.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/",
+    "test:browser": "node build.mjs && node test/browser/panel.browser.mjs",
+    "zip": "node build.mjs --zip"
+  },
+  "dependencies": {
+    "@priors/x402": "0.10.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

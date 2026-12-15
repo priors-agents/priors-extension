@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priors</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<main id="main">
+  <header class="head">
+    <h1 id="title">Priors</h1>
+    <p id="lead" class="sub"></p>
+  </header>
+  <form id="form" novalidate>
+    <label for="q" id="q-label"></label>
+    <input id="q" name="q" type="text" autocomplete="off" spellcheck="false" inputmode="url">
+    <div class="row">
+      <label for="method" id="method-label"></label>
+      <select id="method" name="method"><option value="GET">GET</option><option value="POST">POST</option></select>
+    </div>
+    <label for="body" id="body-label" hidden></label>
+    <textarea id="body" name="body" rows="3" spellcheck="false" hidden></textarea>
+    <button id="check" type="submit" class="primary"></button>
+  </form>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <section id="offers" class="card" hidden>
+    <h2 id="offers-lead"></h2>
+    <ul id="offer-list"></ul>
+  </section>
+  <section id="records"></section>
+  <section id="pay" class="card" hidden>
+    <p id="pay-how" class="sub"></p>
+    <button id="pay-btn" type="button" class="primary" hidden></button>
+    <p id="pay-off" class="off" hidden></p>
+  </section>
+  <section id="result" class="card" hidden>
+    <p id="result-status"></p>
+    <p id="result-receipt" class="mono"></p>
+    <h2 id="result-answer"></h2>
+    <pre id="result-body"></pre>
+  </section>
+</main>
+<script type="module" src="panel.js"></script>
+</body>
+</html>
