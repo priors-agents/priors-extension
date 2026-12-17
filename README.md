@@ -49,10 +49,14 @@ one extension the relay page answers. A store build drops it and takes the id th
 
 ## Status
 
-The relay page is not on go.priors.trade yet. Until it is, Check works, and Pay opens a page that is not there. The
+The relay page is on go.priors.trade since 2026-12-16 (go.priors.trade/ext-relay): Check and Pay both work. The
 extension is not on any browser store.
 
 ## Install (unpacked)
+
+The v0.1.0 release has the zip ready to unzip:
+[releases/tag/v0.1.0](https://github.com/priors-agents/priors-extension/releases/tag/v0.1.0) (its sha256 is in the
+release notes). To build it yourself instead:
 
 ```sh
 npm ci
