@@ -45,12 +45,13 @@ for an address. It is a ledger fact, not a judgement: every answer in the panel 
 | `externally_connectable`: `https://go.priors.trade/*`, `https://priors.trade/*` | only Priors' relay page can send the extension messages |
 
 The manifest's `key` is a public key. It fixes the unpacked extension's id, `ahneioplljplfgpacmmnjeeepniilleb`, the
-one extension the relay page answers. A store build drops it and takes the id the store gives.
+one extension the relay page answers. The Chrome Web Store package (`npm run zip:store`) leaves it out: the store gives
+the item its own id, and the relay page answers that id only once it is added to the page's list.
 
 ## Status
 
 The relay page is on go.priors.trade since 2026-12-16 (go.priors.trade/ext-relay): Check and Pay both work. The
-extension is not on any browser store.
+extension is not on any browser store yet.
 
 ## Install (unpacked)
 
@@ -67,11 +68,15 @@ npm run zip            # or priors-extension-0.1.0.zip of dist/, to unzip somewh
 Then `chrome://extensions`, Developer mode on, "Load unpacked", and pick `dist/` (or the unzipped folder). The toolbar
 button opens the panel. Chrome 116 or later.
 
+For the Chrome Web Store, `npm run zip:store` writes priors-extension-0.1.0-store.zip: the same files as `dist/`, with
+the manifest's `key` left out. `dist/` keeps it, so an unpacked install keeps its id.
+
 ## Tests
 
 ```sh
 npm test               # node --test: reading a 402, the check's states and its refusal rule, the relay messages,
-                       # the manifest's permissions, the constants against @priors/x402, the words
+                       # the manifest's permissions and icons, the store package (no key, the icons in it),
+                       # the constants against @priors/x402, the words
 npm run test:browser   # Playwright: Chromium loads dist/ unpacked, renders the panel, runs Check and Pay end to end
 ```
 
@@ -87,7 +92,8 @@ manifest.json         the extension's manifest
 src/background.js     the service worker: opens the panel, answers the relay page
 src/panel.*           the side panel
 src/lib/              constants, 402 reading, the check, the relay messages, the words
-build.mjs             esbuild bundle into dist/ (unminified), --zip
+icons/                the toolbar and store icons (16, 32, 48 and 128 px)
+build.mjs             esbuild bundle into dist/ (unminified), --zip, --store
 test/                 node --test; test/browser/ for Playwright
 ```
 

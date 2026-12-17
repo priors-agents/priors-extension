@@ -37,6 +37,17 @@ test("its key (a public key only) fixes its id: ahneioplljplfgpacmmnjeeepniilleb
   assert.equal(id, "ahneioplljplfgpacmmnjeeepniilleb");
 });
 
+test("its icons: PNGs of 16, 32, 48 and 128 px in icons/, and the toolbar button's are two of them", () => {
+  const png = (rel) => {
+    const b = fs.readFileSync(new URL("../" + rel, import.meta.url));
+    assert.equal(b.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", rel + " is a PNG");
+    return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  };
+  assert.deepEqual(Object.keys(m.icons), ["16", "32", "48", "128"]);
+  for (const [size, rel] of Object.entries(m.icons)) assert.deepEqual(png(rel), [Number(size), Number(size)], rel);
+  assert.deepEqual(m.action.default_icon, { 16: m.icons[16], 32: m.icons[32] });
+});
+
 test("the manifest's and package.json's versions agree", () => {
   assert.equal(m.version, JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version);
 });

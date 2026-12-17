@@ -9,7 +9,8 @@
     "build": "node build.mjs",
     "test": "node --test test/*.test.mjs",
     "test:browser": "node build.mjs && node test/browser/panel.browser.mjs",
-    "zip": "node build.mjs --zip"
+    "zip": "node build.mjs --zip",
+    "zip:store": "node build.mjs --store"
   },
   "dependencies": {
     "@priors/x402": "0.10.0"

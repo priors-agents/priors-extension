@@ -5,8 +5,18 @@
   "description": "Checks the payee's Priors record before you pay it over x402, and pays in USDG from your own wallet.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyrv+d+yRorFk4SDt6UrpSGotdEvFb8+JOUM2z9D8E4xWwunquXdwPy3LruD/Ol8R5UsqFLR8UbF08l+iZC8EqP2KGE8MqN/EYc52QEdKCguQyMeSAa86/gZo4HR31tj/l1dO9C0Fv/IFZin+TK/sYdAFckm1oSDUItry4xGcftaaV+B7ddsUZ42A2eqVTLF5GyPlN+BVBGUu0ck1TU9aHGpWYy4x9YIbZGJhbu87yBZvlcd6R4n27UpoTpZnkIWO+vLkzRzjKY9ahlibOqAlLPqFPcYc3qRk0bPXuq5SNH21IZv6QZYyuNATLZ5jwG5ZNPtxBz1kgObU1bg1BsYYyQIDAQAB",
   "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "action": {
-    "default_title": "Priors"
+    "default_title": "Priors",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "side_panel": {
     "default_path": "panel.html"

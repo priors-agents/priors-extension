@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // Builds the unpacked extension into dist/: the service worker and the panel's script bundled by esbuild (MV3 runs no
-// remote code, so @priors/x402's check is bundled in; nothing is minified), the panel's page and style and the manifest
-// copied. With --zip, also priors-extension-<version>.zip of dist/, for "Load unpacked" after unzipping (no store package).
-//   node build.mjs [--zip]
+// remote code, so @priors/x402's check is bundled in; nothing is minified), the panel's page and style, the icons and the
+// manifest copied. dist/ keeps the manifest's key, so the unpacked id stays ahneioplljplfgpacmmnjeeepniilleb.
+// With --zip, also priors-extension-<version>.zip of dist/, for "Load unpacked" after unzipping.
+// With --store, also priors-extension-<version>-store.zip: dist/ with the manifest's key removed, the package the Chrome
+// Web Store takes (the store gives the item its own id).
+//   node build.mjs [--zip] [--store]
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -22,15 +25,37 @@ await build({
 for (const f of ["panel.html", "panel.css"]) fs.copyFileSync(path.join(SRC, f), path.join(OUT, f));
 fs.copyFileSync(path.join(ROOT, "manifest.json"), path.join(OUT, "manifest.json"));
 fs.copyFileSync(path.join(ROOT, "LICENSE"), path.join(OUT, "LICENSE"));
+fs.cpSync(path.join(ROOT, "icons"), path.join(OUT, "icons"), { recursive: true });
 
+const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
+const written = [];
 if (process.argv.includes("--zip")) {
-  const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
   const zip = path.join(ROOT, `priors-extension-${version}.zip`);
-  fs.writeFileSync(zip, zipOf(fs.readdirSync(OUT).sort().map((f) => [f, fs.readFileSync(path.join(OUT, f))])));
-  console.log(`dist/ built; ${path.basename(zip)} written`);
-} else console.log("dist/ built");
+  fs.writeFileSync(zip, zipOf(filesOf(OUT)));
+  written.push(path.basename(zip));
+}
+if (process.argv.includes("--store")) {
+  const zip = path.join(ROOT, `priors-extension-${version}-store.zip`);
+  fs.writeFileSync(zip, zipOf(filesOf(OUT).map(([name, data]) => [name, name === "manifest.json" ? storeManifest(data) : data])));
+  written.push(path.basename(zip));
+}
+console.log(written.length ? `dist/ built; ${written.join(", ")} written` : "dist/ built");
 
-/** A zip archive (deflate) of [name, bytes] entries, flat, with a fixed date so the same files make the same bytes. */
+/** Every file under `dir` as [path relative to it, with "/", bytes], sorted by path. */
+function filesOf(dir, sub = "") {
+  return fs.readdirSync(path.join(dir, sub), { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? filesOf(dir, sub + e.name + "/") : [[sub + e.name, fs.readFileSync(path.join(dir, sub, e.name))]]))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/** The store's manifest: the same, without the key (the store gives the item its own id). */
+function storeManifest(bytes) {
+  const m = JSON.parse(bytes.toString("utf8"));
+  delete m.key;
+  return Buffer.from(JSON.stringify(m, null, 2) + "\n", "utf8");
+}
+
+/** A zip archive (deflate) of [name, bytes] entries, with a fixed date so the same files make the same bytes. */
 function zipOf(entries) {
   const local = [], central = [];
   let offset = 0;
