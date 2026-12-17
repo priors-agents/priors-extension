@@ -55,20 +55,20 @@ extension is not on any browser store yet.
 
 ## Install (unpacked)
 
-The v0.1.0 release has the zip ready to unzip:
-[releases/tag/v0.1.0](https://github.com/priors-agents/priors-extension/releases/tag/v0.1.0) (its sha256 is in the
+The v0.1.1 release has the zip ready to unzip:
+[releases/tag/v0.1.1](https://github.com/priors-agents/priors-extension/releases/tag/v0.1.1) (its sha256 is in the
 release notes). To build it yourself instead:
 
 ```sh
 npm ci
 npm run build          # dist/, the unpacked extension
-npm run zip            # or priors-extension-0.1.0.zip of dist/, to unzip somewhere
+npm run zip            # or priors-extension-0.1.1.zip of dist/, to unzip somewhere
 ```
 
 Then `chrome://extensions`, Developer mode on, "Load unpacked", and pick `dist/` (or the unzipped folder). The toolbar
 button opens the panel. Chrome 116 or later.
 
-For the Chrome Web Store, `npm run zip:store` writes priors-extension-0.1.0-store.zip: the same files as `dist/`, with
+For the Chrome Web Store, `npm run zip:store` writes priors-extension-0.1.1-store.zip: the same files as `dist/`, with
 the manifest's `key` left out. `dist/` keeps it, so an unpacked install keeps its id.
 
 ## Tests

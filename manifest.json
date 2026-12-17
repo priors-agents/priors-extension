@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Priors",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Checks the payee's Priors record before you pay it over x402, and pays in USDG from your own wallet.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyrv+d+yRorFk4SDt6UrpSGotdEvFb8+JOUM2z9D8E4xWwunquXdwPy3LruD/Ol8R5UsqFLR8UbF08l+iZC8EqP2KGE8MqN/EYc52QEdKCguQyMeSAa86/gZo4HR31tj/l1dO9C0Fv/IFZin+TK/sYdAFckm1oSDUItry4xGcftaaV+B7ddsUZ42A2eqVTLF5GyPlN+BVBGUu0ck1TU9aHGpWYy4x9YIbZGJhbu87yBZvlcd6R4n27UpoTpZnkIWO+vLkzRzjKY9ahlibOqAlLPqFPcYc3qRk0bPXuq5SNH21IZv6QZYyuNATLZ5jwG5ZNPtxBz1kgObU1bg1BsYYyQIDAQAB",
   "minimum_chrome_version": "116",

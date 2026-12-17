@@ -1,6 +1,6 @@
 {
   "name": "priors-extension",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Priors for Chrome: check a payee's Priors record before you pay it over x402, and pay in USDG from your own wallet.",
   "license": "MIT",
