@@ -44,14 +44,15 @@ for an address. It is a ledger fact, not a judgement: every answer in the panel 
 | optional host `https://*/*` | each seller's origin, asked at first use, inside your click: to read its 402 and send the paid request |
 | `externally_connectable`: `https://go.priors.trade/*`, `https://priors.trade/*` | only Priors' relay page can send the extension messages |
 
-The manifest's `key` is a public key. It fixes the unpacked extension's id, `ahneioplljplfgpacmmnjeeepniilleb`, the
-one extension the relay page answers. The Chrome Web Store package (`npm run zip:store`) leaves it out: the store gives
-the item its own id, and the relay page answers that id only once it is added to the page's list.
+The manifest's `key` is a public key. It fixes the unpacked extension's id, `ahneioplljplfgpacmmnjeeepniilleb`. The
+Chrome Web Store package (`npm run zip:store`) leaves it out, and the store gives the item its own id,
+`dhlddlidmbajlfkiijfbikbfbgckndic`. The relay page answers these two ids and no other (since 2026-12-17 for the store's).
 
 ## Status
 
-The relay page is on go.priors.trade since 2026-12-16 (go.priors.trade/ext-relay): Check and Pay both work. The
-extension is not on any browser store yet.
+The relay page is on go.priors.trade since 2026-12-16 (go.priors.trade/ext-relay): Check and Pay both work. Version
+0.1.1 was sent to the Chrome Web Store for review on 2026-12-17; it is not listed yet. Until then, install it from the
+release zip.
 
 ## Install (unpacked)
 

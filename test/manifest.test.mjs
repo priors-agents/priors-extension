@@ -30,7 +30,7 @@ test("only https://go.priors.trade/* and https://priors.trade/* can message it (
   assert.deepEqual(m.externally_connectable, { matches: ["https://go.priors.trade/*", "https://priors.trade/*"] });
 });
 
-test("its key (a public key only) fixes its id: ahneioplljplfgpacmmnjeeepniilleb, the one the relay page answers", () => {
+test("its key (a public key only) fixes the unpacked id: ahneioplljplfgpacmmnjeeepniilleb (the relay page answers it and the store item's)", () => {
   const der = Buffer.from(m.key, "base64");
   assert.equal(crypto.createPublicKey({ key: der, format: "der", type: "spki" }).asymmetricKeyType, "rsa");
   const id = [...crypto.createHash("sha256").update(der).digest("hex").slice(0, 32)].map((h) => String.fromCharCode(97 + parseInt(h, 16))).join("");
